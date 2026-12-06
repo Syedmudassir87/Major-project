@@ -5,8 +5,8 @@ const Listing = require("./models/listening.js");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-Mate");
-
-
+const wrapAsync = require("./utils/wrapAsync.js");
+const ExpressError = require("./utils/ExpressError.js");
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
 app.use(methodOverride("_method"));
@@ -33,17 +33,19 @@ app.get("/",(req,res) => {
     res.send("hey mudassir")
 });
 
+
+//Index route
 app.get("/listings", async(req,res)=>{
     const allListings = await Listing.find({});
     res.render("listings/index.ejs",{allListings})
 });
 
-//new route
+//New route
 app.get("/listings/new", async(req,res)=>{
     res.render("listings/new.ejs")
 });
 
-
+//Show route
 app.get("/listings/:id", async(req,res)=>{
     let {id} = req.params;
     const listing = await Listing.findById(id);
@@ -51,31 +53,48 @@ app.get("/listings/:id", async(req,res)=>{
 });
 
 //Create route
-app.post("/listings", async(req,res)=>{
+app.post("/listings", wrapAsync(async(req,res,next)=>{
+    if(!req.body.listing){
+        throw new ExpressError("Invalid Listing Data", 400);
+    }
     const newListing = new Listing(req.body.listing);
     await newListing.save();
     res.redirect("/listings")
-});
+})
+);
 
-//edit route
-app.get("/listings/:id/edit", async(req,res)=>{
+//Edit route
+app.get("/listings/:id/edit", wrapAsync(async(req,res)=>{
     let {id} = req.params;
     const listing = await Listing.findById(id);
     res.render("listings/edit.ejs",{listing})
-});
+}));
 
-//updae route
-app.put("/listings/:id", async(req,res)=>{
+//Update route
+app.put("/listings/:id", wrapAsync(async(req,res,next)=>{
+     if(!req.body.listing){
+        throw new ExpressError("Invalid Listing Data", 400);
+    }
      let {id} = req.params;
      await Listing.findByIdAndUpdate(id,{...req.body.listing});
      res.redirect(`/listings/${id}`)
-});
+}));
 
-app.delete("/listings/:id", async(req,res)=>{
+app.delete("/listings/:id", wrapAsync(async(req,res,next)=>{
     let {id} = req.params;
     await Listing.findByIdAndDelete(id);
     res.redirect("/listings")
-})
+}));
+
+
+app.all("/{*splat}",(req,res,next)=>{
+    next(new ExpressError("Page not found", 404))
+});
+
+app.use((err,req,res,next)=>{
+    let {statusCode = 500 , message = "Something went wrong"} = err;
+    res.status(statusCode).send(message);
+});
 
 app.listen(8080,()=>{
     console.log("server is started")
