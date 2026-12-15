@@ -16,7 +16,7 @@ body{
 }
 
 .fa-compass{
-    color:#fe424e;
+    color:#fe424d;
     font-size: 2rem;
 }
 
@@ -28,12 +28,12 @@ body{
 
  .f-info-links a{
     text-decoration: none;
-    color:#222221;
+    color:#222222;
 }
 
 .f-info-links a:hover{
     text-decoration: underline;
-    color:#222221;
+    color:#222222;
 }
 
 .f-info {
