@@ -12,15 +12,9 @@ const listingSchema = new Schema({
         required:true,
     },
     image:{
-        filename:{
             type:String,
-            default:"listingimage"
+            default: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=800&q=60",
         },
-        url:{
-            type:String,
-            default: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=800&q=60"
-        }
-    },
     price:Number,
     location:String,
     country:String,
@@ -30,6 +24,10 @@ const listingSchema = new Schema({
             ref: "Review",
         },
     ],
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref:"User"
+    }
 });
 
 listingSchema.post("findOneAndDelete", async(listing)=>{

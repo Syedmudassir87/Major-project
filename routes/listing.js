@@ -28,7 +28,8 @@ router.get("/", async(req,res)=>{
 });
 
 //New route
-router.get("/new",(req,res)=>{
+router.get("/new",isLoggedIn,
+    (req,res)=>{
     res.render("listings/new.ejs")
 });
 
@@ -36,7 +37,9 @@ router.get("/new",(req,res)=>{
 router.get("/:id", 
     wrapAsync(async(req,res)=>{
     let {id} = req.params;
-    const listing = await Listing.findById(id).populate("reviews");
+    const listing = await Listing.findById(id)
+    .populate("reviews")
+    .populate("owner");
     if(!listing){
         req.flash("error","Listing you requested for does not exist!");
         return res.redirect("/listings");
@@ -51,6 +54,11 @@ router.post("/",
     validateListing,
     wrapAsync(async(req,res,next)=>{
     const newListing = new Listing(req.body.listing);
+    if(!newListing.image ||
+        newListing.image.trim() === ""){
+            newListing.image = "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=800&q=60";
+        }
+    newListing.owner = req.user._id;
     await newListing.save();
     req.flash("success", "New Listing Created!");
     res.redirect("/listings");
