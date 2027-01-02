@@ -3,20 +3,9 @@ const router = express.Router({mergeParams:true});
 const wrapAsync = require("../utils/wrapAsync.js");
 const ExpressError = require("../utils/ExpressError.js");
 const Review = require("../models/review.js");
-const { reviewSchema }= require("../Schema.js");
-const Listing = require("../models/listening.js");
+const Listing = require("../models/listing.js");
+const { validateReview } = require("../middleware.js");
 
-const validateReview = (req, res, next) => {
-    console.log("BODY:", req.body);
-    let { error } = reviewSchema.validate(req.body || {});
-    if (error) {
-        console.log("JOI ERROR:", error.details);
-        let errMsg = error.details.map((el) => el.message).join(",");
-        throw new ExpressError(errMsg, 400);
-    } else {
-        next();
-    }
-};
 
 //Reviews
 //Post Review Route

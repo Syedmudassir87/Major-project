@@ -12,7 +12,7 @@ const listingSchema = new Schema({
         required:true,
     },
     image:{
-            type:String,
+             type:String,
             default: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=800&q=60",
         },
     price:Number,

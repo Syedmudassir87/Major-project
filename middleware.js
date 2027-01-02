@@ -1,3 +1,7 @@
+const Listing = require("./models/listing.js");
+const ExpressError = require("./utils/ExpressError.js");
+const { listingSchema , reviewSchema }= require("./Schema.js");
+
 module.exports.isLoggedIn = (req, res ,next) =>{
     if(!req.isAuthenticated()){
             req.session.redirectUrl = req.originalUrl;
@@ -12,4 +16,39 @@ module.exports.saveRedirectUrl = (req,res,next)=>{
         res.locals.redirectUrl = req.session.redirectUrl;
     }
     next();
+};
+
+module.exports.isOwner = async (req, res, next) => {
+    let { id } = req.params;
+    let listing = await Listing.findById(id);
+    if(!listing.owner.equals(res.locals.currUser._id)){
+        req.flash("error","You are not the owner of this listing!");
+        return res.redirect(`/listings/${id}`);
+    }
+    next();
+};
+
+module.exports.validateListing = (req, res, next) => {
+    let listingData = {...req.body};
+    listingData.listing = { ...req.body.listing };
+    delete listingData.listing.image;
+    let {error} = listingSchema.validate(listingData);
+    if (error) {
+        let errMsg = error.details.map((el) => el.message).join(",");
+        throw new ExpressError(errMsg, 400);
+    } else {
+        next();
+    }
+};
+
+module.exports.validateReview = (req, res, next) => {
+    console.log("BODY:", req.body);
+    let { error } = reviewSchema.validate(req.body || {});
+    if (error) {
+        console.log("JOI ERROR:", error.details);
+        let errMsg = error.details.map((el) => el.message).join(",");
+        throw new ExpressError(errMsg, 400);
+    } else {
+        next();
+    }
 };
